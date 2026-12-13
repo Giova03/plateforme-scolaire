@@ -1,2 +1,21 @@
-skills/
-node_modules/
+# Secrets et environnement
+.env
+*.env
+!.env.example
+
+# Caches et artefacts
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+tools/
+.m2/
+logs/
+*.log
+
+# Binaires locaux
+*.jar
+!backend/mvnw
+
+# Systeme
+.DS_Store

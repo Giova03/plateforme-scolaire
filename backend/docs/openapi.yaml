@@ -1,0 +1,580 @@
+openapi: 3.0.3
+info:
+  title: Scolaria — API
+  description: |
+    Plateforme de gestion scolaire : utilisateurs, eleves, classes, notes, bulletins,
+    emploi du temps et messagerie. Toutes les erreurs suivent RFC 7807 avec des
+    messages en francais. Authentification par JWT d'acces (15 min) et jeton de
+    rafraichissement en rotation avec detection de reutilisation.
+  version: 1.2.0
+servers:
+  - url: http://localhost:8080
+    description: Developpement local
+tags:
+  - name: Authentification
+  - name: Profil
+  - name: Utilisateurs
+  - name: Referentiel
+  - name: Eleves
+  - name: Notes
+  - name: Bulletin
+  - name: Emploi du temps
+  - name: Messagerie
+security:
+  - PorteurJWT: []
+
+paths:
+  /api/auth/connexion:
+    post:
+      tags: [Authentification]
+      summary: Connexion (public, limite a 10 echecs par 5 minutes)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnexionRequete'
+      responses:
+        '200': { description: Session ouverte, content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } } }
+        '401': { $ref: '#/components/responses/IdentifiantsInvalides' }
+        '429': { $ref: '#/components/responses/TropTentatives' }
+  /api/auth/rafraichir:
+    post:
+      tags: [Authentification]
+      summary: Rotation du jeton de rafraichissement (public)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RafraichissementRequete'
+      responses:
+        '200': { description: Nouvelle session, content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } } }
+        '401': { description: 'Jeton inconnu, revoque ou expire. Une reutilisation revoque toute la famille.' }
+  /api/auth/deconnexion:
+    post:
+      tags: [Authentification]
+      summary: Deconnexion (revoque le jeton transmis)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RafraichissementRequete'
+      responses:
+        '204': { description: Deconnecte }
+  /api/profil:
+    get:
+      tags: [Profil]
+      summary: Profil de l'utilisateur connecte
+      responses:
+        '200': { description: Profil, content: { application/json: { schema: { $ref: '#/components/schemas/Profil' } } } }
+  /api/profil/mot-de-passe:
+    put:
+      tags: [Profil]
+      summary: Changement de mot de passe (revoque tous les rafraichissements)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangementMotDePasse'
+      responses:
+        '204': { description: Modifie }
+        '400': { $ref: '#/components/responses/DemandeInvalide' }
+  /api/utilisateurs:
+    get:
+      tags: [Utilisateurs]
+      summary: Liste paginee (ADMIN)
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: role, in: query, schema: { type: string, enum: [ADMIN, PROFESSEUR, PARENT, ELEVE] } }
+        - { name: page, in: query, schema: { type: integer, default: 0 } }
+        - { name: taille, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        '200': { description: Page, content: { application/json: { schema: { $ref: '#/components/schemas/PageUtilisateurs' } } } }
+        '403': { $ref: '#/components/responses/AccesRefuse' }
+    post:
+      tags: [Utilisateurs]
+      summary: Creation de compte (ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UtilisateurRequete'
+      responses:
+        '201': { description: Cree, content: { application/json: { schema: { $ref: '#/components/schemas/Utilisateur' } } } }
+        '409': { description: 'Email deja utilise.' }
+  /api/utilisateurs/{id}:
+    get:
+      tags: [Utilisateurs]
+      summary: Detail (ADMIN)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Utilisateur, content: { application/json: { schema: { $ref: '#/components/schemas/Utilisateur' } } } }
+        '404': { $ref: '#/components/responses/Introuvable' }
+    put:
+      tags: [Utilisateurs]
+      summary: Modification (ADMIN)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UtilisateurModif'
+      responses:
+        '200': { description: Modifie }
+    delete:
+      tags: [Utilisateurs]
+      summary: Suppression (ADMIN, jamais son propre compte)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '204': { description: Supprime }
+  /api/classes:
+    get:
+      tags: [Referentiel]
+      summary: Liste des classes avec effectifs
+      responses:
+        '200': { description: Classes, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Classe' } } } } }
+    post:
+      tags: [Referentiel]
+      summary: Creation (ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClasseRequete'
+      responses:
+        '201': { description: Creee }
+  /api/classes/{id}:
+    get:
+      tags: [Referentiel]
+      summary: Detail et eleves (portee : PROF si enseigne, PARENT si enfant, sinon 404)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Detail, content: { application/json: { schema: { $ref: '#/components/schemas/ClasseDetail' } } } }
+        '404': { $ref: '#/components/responses/Introuvable' }
+  /api/matieres:
+    get:
+      tags: [Referentiel]
+      summary: Matieres
+      responses:
+        '200': { description: Matieres }
+  /api/periodes:
+    get:
+      tags: [Referentiel]
+      summary: Periodes (trimestres) avec etat ouverte/close
+      responses:
+        '200': { description: Periodes, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Periode' } } } } }
+  /api/eleves:
+    get:
+      tags: [Eleves]
+      summary: Liste paginee (portee par role)
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: classeId, in: query, schema: { type: integer } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: taille, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: Page d'eleves }
+    post:
+      tags: [Eleves]
+      summary: Creation (ADMIN, compte eleve optionnel)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EleveRequete'
+      responses:
+        '201': { description: Cree }
+  /api/eleves/{id}:
+    get:
+      tags: [Eleves]
+      summary: Detail (anti-IDOR : hors perimetre -> 404)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Eleve }
+        '404': { $ref: '#/components/responses/Introuvable' }
+    put:
+      tags: [Eleves]
+      summary: Modification (ADMIN)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Modifie }
+    delete:
+      tags: [Eleves]
+      summary: Suppression (ADMIN)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '204': { description: Supprime }
+  /api/eleves/{id}/bulletin:
+    get:
+      tags: [Bulletin]
+      summary: Bulletin d'un eleve pour une periode
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { name: periodeId, in: query, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Bulletin, content: { application/json: { schema: { $ref: '#/components/schemas/Bulletin' } } } }
+        '400': { description: 'Parametre periodeId manquant.' }
+        '404': { $ref: '#/components/responses/Introuvable' }
+  /api/notes:
+    get:
+      tags: [Notes]
+      summary: Consultation filtree (eleveId, enseignementId, periodeId)
+      parameters:
+        - { name: eleveId, in: query, schema: { type: integer } }
+        - { name: enseignementId, in: query, schema: { type: integer } }
+        - { name: periodeId, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: Notes }
+    post:
+      tags: [Notes]
+      summary: Saisie (PROFESSEUR ; valeur 0-20 pas 0,25 ; coef 0,5-5 pas 0,25 ; periode ouverte)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteRequete'
+      responses:
+        '201': { description: Creee }
+        '400': { $ref: '#/components/responses/DemandeInvalide' }
+        '404': { $ref: '#/components/responses/Introuvable' }
+        '409': { description: 'Periode close, saisie impossible.' }
+  /api/notes/{id}:
+    put:
+      tags: [Notes]
+      summary: Modification (createur ou ADMIN, periode ouverte)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteModif'
+      responses:
+        '200': { description: Modifiee }
+        '409': { description: 'Periode close.' }
+    delete:
+      tags: [Notes]
+      summary: Suppression (createur ou ADMIN, periode ouverte)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '204': { description: Supprimee }
+  /api/emploi-du-temps:
+    get:
+      tags: [Emploi du temps]
+      summary: Creneaux hebdomadaires (ELEVE sa classe, PARENT ses enfants, PROF ses cours, ADMIN : classeId requis)
+      parameters: [ { name: classeId, in: query, schema: { type: integer } } ]
+      responses:
+        '200': { description: Creneaux }
+        '400': { description: 'Parametre classeId requis (ADMIN).' }
+        '404': { $ref: '#/components/responses/Introuvable' }
+  /api/mes-enseignements:
+    get:
+      tags: [Notes]
+      summary: Enseignements du professeur connecte
+      responses:
+        '200': { description: Enseignements }
+  /api/messages:
+    get:
+      tags: [Messagerie]
+      summary: Boite de reception ou d'envoi (ELEVE -> 403)
+      parameters:
+        - { name: boite, in: query, schema: { type: string, enum: [recus, envoyes], default: recus } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: taille, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: Page de messages }
+        '403': { $ref: '#/components/responses/AccesRefuse' }
+    post:
+      tags: [Messagerie]
+      summary: Envoi (matrice : ADMIN tous, PROF admin+collegues+parents de ses eleves, PARENT admin+profs de ses enfants)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageRequete'
+      responses:
+        '201': { description: Envoye }
+        '400': { description: 'Objet/contenu invalide ou destinataire hors matrice.' }
+        '404': { $ref: '#/components/responses/Introuvable' }
+  /api/messages/destinataires:
+    get:
+      tags: [Messagerie]
+      summary: Destinataires autorises pour l'utilisateur connecte
+      responses:
+        '200': { description: Destinataires }
+  /api/messages/fil/{filUuid}:
+    get:
+      tags: [Messagerie]
+      summary: Fil de discussion (participants uniquement)
+      parameters: [ { name: filUuid, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: Fil }
+        '404': { $ref: '#/components/responses/Introuvable' }
+  /api/messages/{id}:
+    get:
+      tags: [Messagerie]
+      summary: Message (expediteur ou destinataire uniquement)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Message }
+  /api/messages/{id}/lecture:
+    post:
+      tags: [Messagerie]
+      summary: Marquer comme lu (destinataire uniquement)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '204': { description: Lu }
+
+components:
+  securitySchemes:
+    PorteurJWT:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+  responses:
+    DemandeInvalide:
+      description: 'Demande invalide.'
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Probleme' } } }
+    IdentifiantsInvalides:
+      description: 'Identifiants invalides.'
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Probleme' } } }
+    TropTentatives:
+      description: 'Trop de tentatives de connexion. Réessayez plus tard. (en-tete Retry-After)'
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Probleme' } } }
+    AccesRefuse:
+      description: 'Acces refuse.'
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Probleme' } } }
+    Introuvable:
+      description: 'Ressource introuvable (indistinguable d un acces hors perimetre — anti-IDOR).'
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Probleme' } } }
+  schemas:
+    Probleme:
+      type: object
+      description: RFC 7807
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+    ConnexionRequete:
+      type: object
+      required: [email, motDePasse]
+      properties:
+        email: { type: string, example: claire.fontaine@scolaria.fr }
+        motDePasse: { type: string, format: password }
+    RafraichissementRequete:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string, maxLength: 64 }
+    Session:
+      type: object
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresIn: { type: integer, example: 900 }
+        utilisateur: { $ref: '#/components/schemas/UtilisateurResume' }
+    UtilisateurResume:
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        nom: { type: string }
+        prenom: { type: string }
+        role: { type: string, enum: [ADMIN, PROFESSEUR, PARENT, ELEVE] }
+    ChangementMotDePasse:
+      type: object
+      required: [ancienMotDePasse, nouveauMotDePasse]
+      properties:
+        ancienMotDePasse: { type: string }
+        nouveauMotDePasse: { type: string, description: '10 caracteres min., une lettre et un chiffre' }
+    Profil:
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        nom: { type: string }
+        prenom: { type: string }
+        role: { type: string }
+        dernierAcces: { type: string, format: date-time, nullable: true }
+        classe: { $ref: '#/components/schemas/ClasseResume' }
+        enfants: { type: array, items: { $ref: '#/components/schemas/Enfant' } }
+        enseignements: { type: array, items: { $ref: '#/components/schemas/Enseignement' } }
+    UtilisateurRequete:
+      type: object
+      required: [email, motDePasse, nom, prenom, role]
+      properties:
+        email: { type: string }
+        motDePasse: { type: string }
+        nom: { type: string }
+        prenom: { type: string }
+        role: { type: string, enum: [ADMIN, PROFESSEUR, PARENT, ELEVE] }
+    UtilisateurModif:
+      type: object
+      required: [email, nom, prenom, role, actif]
+      properties:
+        email: { type: string }
+        nom: { type: string }
+        prenom: { type: string }
+        role: { type: string }
+        actif: { type: boolean }
+    Utilisateur:
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        nom: { type: string }
+        prenom: { type: string }
+        role: { type: string }
+        actif: { type: boolean }
+        creeLe: { type: string, format: date-time }
+        dernierAcces: { type: string, format: date-time, nullable: true }
+    PageUtilisateurs:
+      type: object
+      properties:
+        contenu: { type: array, items: { $ref: '#/components/schemas/Utilisateur' } }
+        page: { type: integer }
+        taille: { type: integer }
+        total: { type: integer }
+        totalPages: { type: integer }
+    ClasseResume:
+      type: object
+      properties: { id: { type: integer }, libelle: { type: string } }
+    Enfant:
+      type: object
+      properties: { id: { type: integer }, nom: { type: string }, prenom: { type: string }, classe: { type: string } }
+    Enseignement:
+      type: object
+      properties:
+        id: { type: integer }
+        matiere: { $ref: '#/components/schemas/MatiereResume' }
+        classe: { $ref: '#/components/schemas/ClasseResume' }
+        effectif: { type: integer }
+    MatiereResume:
+      type: object
+      properties: { id: { type: integer }, libelle: { type: string } }
+    Classe:
+      type: object
+      properties:
+        id: { type: integer }
+        libelle: { type: string }
+        niveau: { type: string }
+        anneeScolaire: { type: string }
+        professeurPrincipal: { type: object, nullable: true, properties: { id: { type: integer }, nom: { type: string }, prenom: { type: string } } }
+        effectif: { type: integer }
+    ClasseRequete:
+      type: object
+      required: [libelle, niveau, anneeScolaire]
+      properties:
+        libelle: { type: string }
+        niveau: { type: string }
+        anneeScolaire: { type: string }
+        professeurPrincipalId: { type: integer, nullable: true }
+    ClasseDetail:
+      allOf:
+        - $ref: '#/components/schemas/Classe'
+        - type: object
+          properties:
+            eleves: { type: array, items: { type: object, properties: { id: { type: integer }, nom: { type: string }, prenom: { type: string } } } }
+    Periode:
+      type: object
+      properties:
+        id: { type: integer }
+        libelle: { type: string }
+        anneeScolaire: { type: string }
+        dateDebut: { type: string, format: date, nullable: true }
+        dateFin: { type: string, format: date, nullable: true }
+        ouverte: { type: boolean }
+    EleveRequete:
+      type: object
+      required: [prenom, nom, classeId]
+      properties:
+        prenom: { type: string }
+        nom: { type: string }
+        dateNaissance: { type: string, format: date, nullable: true }
+        sexe: { type: string, enum: [F, M], nullable: true }
+        classeId: { type: integer }
+        emailCompte: { type: string, nullable: true }
+        motDePasseCompte: { type: string, nullable: true }
+    Bulletin:
+      type: object
+      properties:
+        eleve:
+          type: object
+          properties:
+            id: { type: integer }
+            prenom: { type: string }
+            nom: { type: string }
+            classe: { $ref: '#/components/schemas/ClasseResume' }
+        periode: { $ref: '#/components/schemas/Periode' }
+        lignes:
+          type: array
+          items:
+            type: object
+            properties:
+              matiere: { $ref: '#/components/schemas/MatiereResume' }
+              professeur: { type: object, nullable: true, properties: { id: { type: integer }, nom: { type: string }, prenom: { type: string } } }
+              notes:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: integer }
+                    valeur: { type: number, example: 15.25 }
+                    coefficient: { type: number, example: 2 }
+                    intitule: { type: string }
+                    dateNote: { type: string, format: date }
+                    commentaire: { type: string, nullable: true }
+              moyenneMatiere: { type: number, nullable: true, description: '2 decimales, HALF_UP' }
+              sommeCoefficients: { type: number, nullable: true }
+        moyenneGenerale: { type: number, nullable: true, description: 'Σ(moyennes x coeffs)/Σ(coeffs), 2 decimales HALF_UP' }
+    NoteRequete:
+      type: object
+      required: [eleveId, enseignementId, periodeId, valeur, coefficient, intitule, dateNote]
+      properties:
+        eleveId: { type: integer }
+        enseignementId: { type: integer }
+        periodeId: { type: integer }
+        valeur: { type: number, description: '0 a 20, multiple de 0,25' }
+        coefficient: { type: number, description: '0,5 a 5, multiple de 0,25' }
+        intitule: { type: string, maxLength: 120 }
+        dateNote: { type: string, format: date, description: 'dans la periode' }
+        commentaire: { type: string, maxLength: 500, nullable: true }
+    NoteModif:
+      type: object
+      required: [valeur, coefficient, intitule, dateNote]
+      properties:
+        valeur: { type: number }
+        coefficient: { type: number }
+        intitule: { type: string }
+        dateNote: { type: string, format: date }
+        commentaire: { type: string, nullable: true }
+    MessageRequete:
+      type: object
+      required: [destinataireId, objet, contenu]
+      properties:
+        destinataireId: { type: integer }
+        objet: { type: string, maxLength: 150 }
+        contenu: { type: string }
+        reponseAId: { type: integer, nullable: true, description: 'reponse : herite du fil de discussion' }

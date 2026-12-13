@@ -1,0 +1,60 @@
+services:
+  base-de-donnees:
+    image: postgres:17.2-alpine
+    container_name: scolaria-bdd
+    environment:
+      POSTGRES_DB: ${DB_NAME:-scolaria}
+      POSTGRES_USER: ${DB_USERNAME:-scolaria}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Definissez DB_PASSWORD dans .env}
+    volumes:
+      - donnees-bdd:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-scolaria} -d ${DB_NAME:-scolaria}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend
+    image: scolaria/api:1.2.0
+    container_name: scolaria-api
+    depends_on:
+      base-de-donnees:
+        condition: service_healthy
+    environment:
+      DB_HOST: base-de-donnees
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-scolaria}
+      DB_USERNAME: ${DB_USERNAME:-scolaria}
+      DB_PASSWORD: ${DB_PASSWORD:?Definissez DB_PASSWORD dans .env}
+      JWT_SECRET: ${JWT_SECRET:?Definissez JWT_SECRET dans .env}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8081}
+      SPRING_PROFILES_ACTIVE: prod
+    security_opt:
+      - no-new-privileges:true
+    read_only: false
+    tmpfs:
+      - /tmp:size=64m
+    restart: unless-stopped
+
+  application:
+    build:
+      context: ./frontend
+    image: scolaria/application:1.2.0
+    container_name: scolaria-application
+    depends_on:
+      - api
+    ports:
+      - "8081:8081"
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=32m
+      - /var/cache/nginx:size=16m
+      - /var/run:size=8m
+    restart: unless-stopped
+
+volumes:
+  donnees-bdd:
