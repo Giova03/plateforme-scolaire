@@ -2,25 +2,51 @@ import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../core/auth.service';
+import { IconeComponent } from '../core/icones';
+import { IllustrationComponent } from '../core/illustrations';
 import { environment } from '../../environments/environment';
 
 /** Page de connexion : email + mot de passe, erreurs en francais. */
 @Component({
   selector: 'app-connexion',
   standalone: true,
+  imports: [IconeComponent, IllustrationComponent],
   template: `
     <div class="min-h-screen grid lg:grid-cols-2">
-      <div class="hidden lg:flex flex-col justify-center bg-gradient-to-br from-nuit-900 to-nuit-950 px-16 text-nuit-100">
-        <div class="max-w-md">
+      <div class="relative hidden overflow-hidden lg:flex flex-col justify-center bg-gradient-to-br from-nuit-900 to-nuit-950 px-16 text-nuit-100">
+        <!-- décor : halo lumineux + trame discrète -->
+        <div class="pointer-events-none absolute -right-28 -top-28 h-96 w-96 rounded-full bg-primaire/25 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-primaire-accent/10 blur-3xl"></div>
+        <svg class="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+          <defs>
+            <pattern id="sx-maille" width="34" height="34" patternUnits="userSpaceOnUse">
+              <path d="M34 0H0v34" fill="none" stroke="white" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#sx-maille)" opacity="0.05" />
+        </svg>
+        <div class="relative z-10 max-w-md">
           <div class="mb-8 inline-flex items-center gap-3">
-            <div class="grid h-11 w-11 place-items-center rounded-carte bg-primaire text-lg font-bold text-white">S</div>
+            <div class="grid h-11 w-11 place-items-center rounded-carte bg-gradient-to-br from-primaire to-primaire-hover text-lg font-bold text-white shadow-surélévation">S</div>
             <span class="text-xl font-semibold tracking-tight">Scolaria</span>
           </div>
-          <h1 class="text-3xl leading-snug">La plateforme de votre établissement, en toute sécurité.</h1>
+          <h1 class="text-3xl leading-snug text-nuit-100">La plateforme de votre établissement, en toute sécurité.</h1>
           <p class="mt-4 text-nuit-300">
             Notes, bulletins, emplois du temps et messagerie famille — au même endroit,
             avec des accès contrôlés pour chaque rôle.
           </p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-nuit-200">
+              <app-icone nom="bouclier" taille="h-3.5 w-3.5" /> Accès par rôle
+            </span>
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-nuit-200">
+              <app-icone nom="diplome" taille="h-3.5 w-3.5" /> Notes et bulletins
+            </span>
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-nuit-200">
+              <app-icone nom="cloche" taille="h-3.5 w-3.5" /> Messagerie famille
+            </span>
+          </div>
+          <app-illustration nom="connexion" class="mt-10 w-full max-w-md" />
         </div>
       </div>
       <div class="flex items-center justify-center px-6">

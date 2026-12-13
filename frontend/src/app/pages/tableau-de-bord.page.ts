@@ -1,6 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../core/auth.service';
+import { IconeComponent } from '../core/icones';
+import { IllustrationComponent } from '../core/illustrations';
 import { environment } from '../../environments/environment';
 import { moyenneFr, dateCourteFr } from '../core/format';
 
@@ -19,9 +21,15 @@ interface NoteLigne {
 @Component({
   selector: 'app-tableau-de-bord',
   standalone: true,
+  imports: [IconeComponent, IllustrationComponent],
   template: `
-    <h1 class="text-2xl mb-1">Bonjour {{ auth.utilisateur()?.prenom }}</h1>
-    <p class="text-nuit-400 mb-6">Voici votre synthèse du jour.</p>
+    <div class="relative overflow-hidden rounded-carte bg-gradient-to-br from-primaire to-primaire-hover p-6 mb-6 text-white shadow-surélévation">
+      <div class="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/10"></div>
+      <div class="pointer-events-none absolute -right-24 top-8 h-40 w-40 rounded-full bg-white/10"></div>
+      <p class="text-xs font-medium uppercase tracking-wider text-white/70">Tableau de bord</p>
+      <h1 class="mt-1 text-2xl text-white">Bonjour {{ auth.utilisateur()?.prenom }}</h1>
+      <p class="mt-1 text-sm text-white/80">Voici votre synthèse du jour — {{ dateDuJour() }}.</p>
+    </div>
 
     @if (chargement()) {
       <div class="grid gap-4 sm:grid-cols-3 mb-6">
@@ -33,9 +41,18 @@ interface NoteLigne {
       @switch (p.role) {
         @case ('ADMIN') {
           <div class="grid gap-4 sm:grid-cols-3 mb-6">
-            <div class="carte p-5"><p class="text-nuit-400 text-sm">Élèves inscrits</p><p class="text-3xl font-semibold mt-2">222</p></div>
-            <div class="carte p-5"><p class="text-nuit-400 text-sm">Classes</p><p class="text-3xl font-semibold mt-2">9</p></div>
-            <div class="carte p-5"><p class="text-nuit-400 text-sm">Messages non lus</p><p class="text-3xl font-semibold mt-2">{{ nonLus() }}</p></div>
+            <div class="carte flex items-center gap-4 p-5">
+              <span class="grid h-11 w-11 place-items-center rounded-carte bg-primaire-doux text-primaire dark:bg-primaire/20 dark:text-primaire-accent"><app-icone nom="eleves" /></span>
+              <div><p class="text-nuit-400 text-sm">Élèves inscrits</p><p class="text-3xl font-semibold mt-0.5">222</p></div>
+            </div>
+            <div class="carte flex items-center gap-4 p-5">
+              <span class="grid h-11 w-11 place-items-center rounded-carte bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300"><app-icone nom="classes" /></span>
+              <div><p class="text-nuit-400 text-sm">Classes</p><p class="text-3xl font-semibold mt-0.5">9</p></div>
+            </div>
+            <div class="carte flex items-center gap-4 p-5">
+              <span class="grid h-11 w-11 place-items-center rounded-carte bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300"><app-icone nom="cloche" /></span>
+              <div><p class="text-nuit-400 text-sm">Messages non lus</p><p class="text-3xl font-semibold mt-0.5">{{ nonLus() }}</p></div>
+            </div>
           </div>
         }
         @case ('PROFESSEUR') {
@@ -66,8 +83,14 @@ interface NoteLigne {
         }
         @case ('ELEVE') {
           <div class="grid gap-4 sm:grid-cols-2 mb-6">
-            <div class="carte p-5"><p class="text-nuit-400 text-sm">Ma classe</p><p class="text-3xl font-semibold mt-2">{{ p.classe?.libelle }}</p></div>
-            <div class="carte p-5"><p class="text-nuit-400 text-sm">Messages non lus</p><p class="text-3xl font-semibold mt-2">—</p></div>
+            <div class="carte flex items-center gap-4 p-5">
+              <span class="grid h-11 w-11 place-items-center rounded-carte bg-primaire-doux text-primaire dark:bg-primaire/20 dark:text-primaire-accent"><app-icone nom="classes" /></span>
+              <div><p class="text-nuit-400 text-sm">Ma classe</p><p class="text-3xl font-semibold mt-0.5">{{ p.classe?.libelle }}</p></div>
+            </div>
+            <div class="carte flex items-center gap-4 p-5">
+              <span class="grid h-11 w-11 place-items-center rounded-carte bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300"><app-icone nom="cloche" /></span>
+              <div><p class="text-nuit-400 text-sm">Messages non lus</p><p class="text-3xl font-semibold mt-0.5">—</p></div>
+            </div>
           </div>
         }
       }
@@ -77,7 +100,11 @@ interface NoteLigne {
       <div class="carte p-5">
         <h2 class="mb-4">Dernières notes saisies (2e trimestre)</h2>
         @if (liste.length === 0) {
-          <p class="text-nuit-400">Aucune note pour le moment.</p>
+          <div class="py-4 text-center">
+            <app-illustration nom="aucune-note" class="mx-auto w-44" />
+            <p class="mt-3 text-nuit-400">Aucune note pour le moment.</p>
+            <p class="mt-1 text-xs text-nuit-300 dark:text-nuit-500">Les nouvelles évaluations apparaîtront ici dès leur saisie.</p>
+          </div>
         } @else {
           <div class="divide-y divide-nuit-100 dark:divide-nuit-800">
             @for (n of liste; track n.id) {
@@ -97,6 +124,11 @@ interface NoteLigne {
 export class TableauDeBordPage {
   private readonly http = inject(HttpClient);
   readonly auth = inject(AuthService);
+
+  /** Date du jour, format longue francophone, calculee une seule fois. */
+  dateDuJour(): string {
+    return new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+  }
 
   readonly profil = signal<Profil | null>(null);
   readonly notes = signal<NoteLigne[] | null>(null);

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../core/auth.service';
 import { environment } from '../../environments/environment';
 import { moyenneFr } from '../core/format';
+import { IllustrationComponent } from '../core/illustrations';
 
 interface Periode { id: number; libelle: string; ouverte: boolean; }
 interface BulletinLigne {
@@ -23,6 +24,7 @@ interface Bulletin {
 @Component({
   selector: 'app-bulletin',
   standalone: true,
+  imports: [IllustrationComponent],
   template: `
     <h1 class="text-2xl mb-1">Bulletin</h1>
     <p class="text-nuit-400 mb-5">Moyennes pondérées par les coefficients.</p>
@@ -72,7 +74,11 @@ interface Bulletin {
         </div>
       }
       @if (b.lignes.length === 0) {
-        <div class="carte p-8 text-center text-nuit-400">Aucune note pour cette période.</div>
+        <div class="carte p-8 text-center text-nuit-400">
+          <app-illustration nom="aucune-note" class="mx-auto w-44" />
+          <p class="mt-3">Aucune note pour cette période.</p>
+          <p class="mt-1 text-xs text-nuit-300 dark:text-nuit-500">Choisissez une autre période ou revenez plus tard.</p>
+        </div>
       }
     }
   `,

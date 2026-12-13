@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { dateCourteFr, heureFr } from '../core/format';
+import { IllustrationComponent } from '../core/illustrations';
 
 interface PersonneRole { id: number; nom: string; prenom: string; role: string; }
 interface Message {
@@ -16,6 +17,7 @@ interface Fil { filUuid: string; sujet: string | null; messages: Message[]; }
 @Component({
   selector: 'app-messagerie',
   standalone: true,
+  imports: [IllustrationComponent],
   template: `
     <h1 class="text-2xl mb-1">Messagerie</h1>
     <p class="text-nuit-400 mb-5">Communication entre la direction, les professeurs et les familles.</p>
@@ -43,7 +45,11 @@ interface Fil { filUuid: string; sujet: string | null; messages: Message[]; }
             </button>
           }
           @if (liste().length === 0) {
-            <p class="px-4 py-8 text-center text-nuit-400 text-sm">Boîte vide.</p>
+            <div class="px-4 py-8 text-center">
+              <app-illustration nom="aucun-message" class="mx-auto w-36" />
+              <p class="mt-2 text-nuit-400 text-sm">Boîte vide.</p>
+              <p class="mt-1 text-nuit-300 dark:text-nuit-500 text-xs">Les nouveaux messages apparaîtront ici.</p>
+            </div>
           }
         </div>
       </div>

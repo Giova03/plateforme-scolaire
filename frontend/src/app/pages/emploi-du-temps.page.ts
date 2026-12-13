@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../core/auth.service';
 import { environment } from '../../environments/environment';
 import { JOURS, couleurMatiere } from '../core/format';
+import { IllustrationComponent } from '../core/illustrations';
 
 interface Creneau {
   id: number; jour: number; heureDebut: string; heureFin: string;
@@ -16,6 +17,7 @@ interface Classe { id: number; libelle: string; }
 @Component({
   selector: 'app-emploi-du-temps',
   standalone: true,
+  imports: [IllustrationComponent],
   template: `
     <div class="flex flex-wrap items-center gap-3 mb-5">
       <h1 class="text-2xl flex-1">Emploi du temps</h1>
@@ -28,7 +30,13 @@ interface Classe { id: number; libelle: string; }
     </div>
 
     @if (erreur(); as e) {
-      <div class="carte p-6 text-nuit-400">{{ e }}</div>
+      <div class="carte p-8 text-center">
+        <app-illustration nom="aucun-cours" class="mx-auto w-48" />
+        <p class="mt-3 text-nuit-400">{{ e }}</p>
+        @if (auth.role() === 'ADMIN' && !classeChoisie()) {
+          <p class="mt-1 text-xs text-nuit-300 dark:text-nuit-500">Sélectionnez une classe dans la liste ci-dessus.</p>
+        }
+      </div>
     } @else {
       <div class="carte overflow-x-auto p-4">
         <table class="w-full min-w-[760px] text-sm border-separate" [style.border-spacing]="'6px'">
@@ -74,6 +82,7 @@ export class EmploiDuTempsPage {
   readonly creneaux = signal<Creneau[]>([]);
   readonly classes = signal<Classe[]>([]);
   readonly erreur = signal<string | null>(null);
+  readonly classeChoisie = signal(false);
   protected readonly jours = JOURS;
   protected readonly couleurMatiere = couleurMatiere;
 
@@ -87,6 +96,7 @@ export class EmploiDuTempsPage {
   }
 
   charger(classeId?: string): void {
+    this.classeChoisie.set(Boolean(classeId));
     const params: Record<string, string> = {};
     if (classeId) { params['classeId'] = classeId; }
     this.http.get<Creneau[]>(`${environment.apiUrl}/emploi-du-temps`, { params }).subscribe({

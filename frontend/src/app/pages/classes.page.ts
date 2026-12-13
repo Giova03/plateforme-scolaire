@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
+import { IllustrationComponent } from '../core/illustrations';
 
 interface ClasseVue {
   id: number; libelle: string; niveau: string; anneeScolaire: string;
@@ -16,12 +17,13 @@ interface ClasseDetail extends ClasseVue {
 @Component({
   selector: 'app-classes',
   standalone: true,
+  imports: [IllustrationComponent],
   template: `
     <h1 class="text-2xl mb-1">Classes</h1>
     <p class="text-nuit-400 mb-6">Année scolaire 2025-2026.</p>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
       @for (c of classes(); track c.id) {
-        <button class="carte p-5 text-left hover:shadow-surelevation transition duration-rapide"
+        <button class="carte p-5 text-left hover:shadow-surélévation transition duration-rapide"
                 (click)="ouvrir(c.id)" [class.ring-2]="selection() === c.id" [class.ring-primaire]="selection() === c.id">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-lg">{{ c.libelle }}</h2>
@@ -42,7 +44,10 @@ interface ClasseDetail extends ClasseVue {
           }
         </div>
         @if (d.eleves.length === 0) {
-          <p class="text-nuit-400">Aucun élève visible dans cette classe pour votre périmètre.</p>
+          <div class="py-6 text-center">
+            <app-illustration nom="aucune-donnee" class="mx-auto w-40" />
+            <p class="mt-2 text-nuit-400">Aucun élève visible dans cette classe pour votre périmètre.</p>
+          </div>
         }
       </div>
     }

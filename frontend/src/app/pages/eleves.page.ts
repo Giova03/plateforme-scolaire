@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { AuthService } from '../core/auth.service';
 import { dateCourteFr } from '../core/format';
+import { IconeComponent } from '../core/icones';
+import { IllustrationComponent } from '../core/illustrations';
 
 interface Eleve {
   id: number; prenom: string; nom: string; dateNaissance: string | null; sexe: string | null;
@@ -17,11 +19,15 @@ interface Classe { id: number; libelle: string; }
 @Component({
   selector: 'app-eleves',
   standalone: true,
+  imports: [IconeComponent, IllustrationComponent],
   template: `
     <div class="flex flex-wrap items-center gap-3 mb-5">
       <h1 class="text-2xl flex-1">Élèves</h1>
-      <input class="champ !w-64" placeholder="Rechercher un élève…" [value]="q()"
-             (input)="q.set($any($event.target).value); recharger()" />
+      <div class="relative">
+        <app-icone nom="recherche" taille="h-4 w-4" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-nuit-300" />
+        <input class="champ !w-64 pl-9" placeholder="Rechercher un élève…" [value]="q()"
+               (input)="q.set($any($event.target).value); recharger()" />
+      </div>
       <select class="champ !w-44" [value]="classeId()" (change)="classeId.set($any($event.target).value || ''); recharger()">
         <option value="">Toutes les classes</option>
         @for (c of classes(); track c.id) { <option [value]="c.id">{{ c.libelle }}</option> }
@@ -42,7 +48,11 @@ interface Classe { id: number; libelle: string; }
             </tr>
           }
           @if (liste().length === 0 && !chargement()) {
-            <tr><td colspan="4" class="px-4 py-8 text-center text-nuit-400">Aucun élève ne correspond à votre périmètre.</td></tr>
+            <tr><td colspan="4" class="px-4 py-10 text-center">
+              <app-illustration nom="aucun-eleve" class="mx-auto w-40" />
+              <p class="mt-2 text-nuit-400">Aucun élève ne correspond à votre périmètre.</p>
+              <p class="mt-1 text-xs text-nuit-300 dark:text-nuit-500">Ajustez la recherche ou le filtre de classe.</p>
+            </td></tr>
           }
         </tbody>
       </table>
