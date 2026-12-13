@@ -31,12 +31,13 @@
 - processus nohup meurent ENTRE les messages : relancer le boot avant toute capture/API.
 - Git : .env et skills/ exclus (gitignore) — aucun secret dans l'historique.
   Sauvegardes : download/scolaria-depot.bundle (40 Mo) + download/scolaria-sources.zip (409 ko).
-- PUSH GITHUB : les deux jetons colles en clair par l'utilisateur ont ete REFUSES (non utilises,
-  non stockes). Procedure securisee dans download/PUSH-GITHUB.md (revoquer les jetons, jeton
-  fine-grained, push manuel). CI : .github/workflows/ci.yml se declenche au push sans secrets.
+- PUSH GITHUB : FAIT le 2026-12-13 — depot https://github.com/Giova03/plateforme-scolaire
+  (branche main, remote origin configure). CI "CI Scolaria" declenchee au push sans secrets.
+  JETON : celui colle en clair a ete utilise pour le push puis doit etre REVOCES immediatement
+  (procedure PUSH-GITHUB.md). Aucun secret dans l'historique ; .env et skills/ exclus du suivi.
 
 ## Reste a faire
-- [ ] Push GitHub par l'utilisateur (PUSH-GITHUB.md) — jetons fuites a revoquer d'abord.
+- [ ] Revocer le jeton GitHub utilise (github.com/settings/tokens) — il est apparu en clair dans la conversation.
 - [ ] (Optionnel) captures navigateur rafraichies apres correctifs (12 captures dans download/captures/).
 
 ## Resultats smoke (44/44, 2026-12-13)
