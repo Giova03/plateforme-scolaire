@@ -218,9 +218,29 @@ class MessageServiceTest {
         reference.objet = "Suivi";
         when(messages.findById(99L)).thenReturn(Optional.of(reference));
         when(utilisateurs.findById(prof.id)).thenReturn(Optional.of(prof));
+        when(messages.countParticipant(fil, prof.id)).thenReturn(1L);
         when(messages.save(any())).thenAnswer(inv -> inv.getArgument(0));
         ApiDtos.MessageVue vue = service.envoyer(parent, requete(prof.id, "RE : Suivi", 99L), null);
         assertEquals(fil, vue.filUuid());
+    }
+
+    @Test
+    void repondreAvecUnTiersHorsFilDonne404() {
+        // Une reponse ne peut pas introduire un nouveau participant dans un fil existant (fuite de conversation).
+        autoriserParentVersProf();
+        UUID fil = UUID.randomUUID();
+        Message reference = new Message();
+        reference.id = 99L;
+        reference.expediteurId = prof.id;
+        reference.destinataireId = parent.id;
+        reference.filUuid = fil;
+        reference.objet = "Suivi";
+        when(messages.findById(99L)).thenReturn(Optional.of(reference));
+        when(utilisateurs.findById(prof.id)).thenReturn(Optional.of(prof));
+        when(messages.countParticipant(fil, prof.id)).thenReturn(0L);
+        ResponseStatusException e = assertThrows(ErreurHttp.class,
+                () -> service.envoyer(parent, requete(prof.id, "RE", 99L), null));
+        assertEquals(HttpStatus.NOT_FOUND, e.getStatusCode());
     }
 
     @Test

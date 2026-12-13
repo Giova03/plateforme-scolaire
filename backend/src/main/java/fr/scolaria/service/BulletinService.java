@@ -88,6 +88,7 @@ public class BulletinService {
                 sommePondereeMatiere = sommePondereeMatiere.add(n.valeur.multiply(n.coefficient));
                 sommeCoefficients = sommeCoefficients.add(n.coefficient);
             }
+            // Invariant : sommeCoefficients > 0 (coefficient valide 0,5-5 controle a la saisie + CHECK SQL V1).
             BigDecimal moyenneMatiere = sommePondereeMatiere.divide(sommeCoefficients, 2, RoundingMode.HALF_UP);
             ApiDtos.PersonneResume prof = professeurs.findById(ens.professeurId)
                     .flatMap(p -> utilisateurs.findById(p.utilisateurId))
@@ -100,7 +101,8 @@ public class BulletinService {
                             n.dateNote, n.commentaire)).toList(),
                     moyenneMatiere,
                     sommeCoefficients.setScale(2, RoundingMode.HALF_UP)));
-            sommePonderee = sommePonderee.add(moyenneMatiere.multiply(sommeCoefficients));
+            // Moyenne generale : cumul des valeurs brutes (pas de double arrondi), arrondi unique HALF_UP a la fin.
+            sommePonderee = sommePonderee.add(sommePondereeMatiere);
             sommeCoefficientsGlobale = sommeCoefficientsGlobale.add(sommeCoefficients);
         }
         lignes.sort(Comparator.comparing(l -> l.matiere() == null ? "" : l.matiere().libelle()));

@@ -47,6 +47,8 @@ public class AuthService {
     private final RateLimiterService limiteur;
     private final AuditLogService audit;
     private final org.springframework.transaction.support.TransactionTemplate revocationIsolee;
+    /** Hash factice (BCrypt 12) pour egaliser le temps de reponse quand l email est inconnu (anti-enumeration). */
+    private final String hashFantome;
 
     public AuthService(UtilisateurRepository utilisateurs, RefreshTokenRepository jetons,
                        ProfesseurRepository professeurs, ParentRepository parents, EleveRepository eleves,
@@ -66,6 +68,7 @@ public class AuthService {
         this.limiteur = limiteur;
         this.audit = audit;
         this.revocationIsolee = revocationIsolee;
+        this.hashFantome = encodeur.encode("inconnu");
     }
 
     @Transactional
@@ -77,6 +80,10 @@ public class AuthService {
                     "Trop de tentatives de connexion. Réessayez plus tard.", limiteur.secondesRestantes(cle));
         }
         Utilisateur u = utilisateurs.findByEmailIgnoreCase(requete.email().trim()).orElse(null);
+        if (u == null) {
+            // Anti-enumeration : le meme travail BCrypt est effectue pour un email inconnu.
+            encodeur.matches(requete.motDePasse(), hashFantome);
+        }
         if (u == null || !encodeur.matches(requete.motDePasse(), u.motDePasse) || !u.actif) {
             limiteur.echec(cle);
             audit.journaliser(u == null ? null : u.id, "connexion_echec", requete.email(), null, http);

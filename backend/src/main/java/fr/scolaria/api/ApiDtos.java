@@ -84,7 +84,7 @@ public final class ApiDtos {
 
     // ---------- Messagerie ----------
     public record MessageRequete(@NotNull Long destinataireId, @NotBlank @Size(max = 150) String objet,
-                                 @NotBlank String contenu, Long reponseAId) { }
+                                 @NotBlank @Size(max = 5000) String contenu, Long reponseAId) { }
     public record MessageVue(Long id, UUID filUuid, String objet, String contenu, PersonneRole expediteur,
                              PersonneRole destinataire, boolean lu, Instant creeLe, Long reponseAId) { }
     public record FilVue(UUID filUuid, String sujet, List<MessageVue> messages) { }

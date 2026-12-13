@@ -83,6 +83,9 @@ public class MessageService {
         if (requete.contenu() == null || requete.contenu().isBlank()) {
             throw new ErreurHttp(HttpStatus.BAD_REQUEST, "Le contenu du message est requis.");
         }
+        if (requete.contenu().length() > 5000) {
+            throw new ErreurHttp(HttpStatus.BAD_REQUEST, "Le contenu du message ne doit pas depasser 5000 caracteres.");
+        }
         // (b) Destinataire existant
         Utilisateur dest = utilisateurs.findById(requete.destinataireId())
                 .orElseThrow(() -> new ErreurHttp(HttpStatus.NOT_FOUND, PerimetreAccesService.INTROUVABLE));
@@ -99,6 +102,10 @@ public class MessageService {
                 throw new ErreurHttp(HttpStatus.NOT_FOUND, PerimetreAccesService.INTROUVABLE);
             }
             fil = reference.filUuid;
+            // Reponse : le destinataire doit deja participer au fil (aucun ajout de tiers a une conversation existante).
+            if (messages.countParticipant(fil, dest.id) == 0) {
+                throw new ErreurHttp(HttpStatus.NOT_FOUND, PerimetreAccesService.INTROUVABLE);
+            }
         } else {
             fil = UUID.randomUUID();
         }
