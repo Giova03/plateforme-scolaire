@@ -114,7 +114,7 @@ public class DeliberationService {
             rd.creditsTotal = r.creditsTotal;
             rd.mention = r.mention;
             rd.decision = r.decision;
-            rd.conseilIa = r.conseilIa;
+            rd.conseilIa = conseil(r, r.precedente, r.matieresFaibles);
             resultats.save(rd);
         }
         audit.journaliser(courant.id, "deliberation_validee", "classe " + classeId,

@@ -27,7 +27,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
@@ -55,13 +55,13 @@ class GuardianServiceTest {
     void installer() {
         service = new GuardianService(notes, absences, alertes, scores, eleves, periodes, classes, perimetre);
         admin = new Utilisateur();
-        admin.id = 1; admin.role = Utilisateur.ADMIN;
-        t1 = new Periode(); t1.id = 1; t1.anneeScolaire = "2025-2026";
+        admin.id = 1L; admin.role = Utilisateur.ADMIN;
+        t1 = new Periode(); t1.id = 1L; t1.anneeScolaire = "2025-2026";
         t1.dateDebut = LocalDate.of(2025, 9, 1); t1.dateFin = LocalDate.of(2025, 11, 30);
-        t2 = new Periode(); t2.id = 2; t2.anneeScolaire = "2025-2026";
+        t2 = new Periode(); t2.id = 2L; t2.anneeScolaire = "2025-2026";
         t2.dateDebut = LocalDate.of(2025, 12, 1); t2.dateFin = LocalDate.of(2026, 3, 31);
-        e1 = new Eleve(); e1.id = 101; e1.nom = "Bernard"; e1.prenom = "Alicia"; e1.classeId = 1;
-        classe = new Classe(); classe.id = 1; classe.libelle = "6e A"; classe.niveau = "6e";
+        e1 = new Eleve(); e1.id = 101L; e1.nom = "Bernard"; e1.prenom = "Alicia"; e1.classeId = 1L;
+        classe = new Classe(); classe.id = 1L; classe.libelle = "6e A"; classe.niveau = "6e";
         lenient().when(periodes.findById(2L)).thenReturn(Optional.of(t2));
         lenient().when(periodes.findAllByOrderByAnneeScolaireAscDateDebutAsc()).thenReturn(List.of(t1, t2));
         lenient().when(classes.findById(1L)).thenReturn(Optional.of(classe));
@@ -82,10 +82,10 @@ class GuardianServiceTest {
 
     private void stubberEleveVisible() {
         when(perimetre.elevesAccessibles(admin)).thenReturn(List.of(e1));
-        when(alertes.findByEleveIdInAndPeriodeId(anyList(), any())).thenReturn(List.of());
+        when(alertes.findByEleveIdInAndPeriodeId(anyCollection(), any())).thenReturn(List.of());
         when(scores.findByEleveIdAndPeriodeId(101L, 2L)).thenReturn(Optional.empty());
-        when(scores.save(any())).thenAnswer(inv -> inv.getArgument(0));
-        when(alertes.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        lenient().when(scores.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        lenient().when(alertes.save(any())).thenAnswer(inv -> inv.getArgument(0));
     }
 
     @Test
@@ -93,7 +93,7 @@ class GuardianServiceTest {
         stubberEleveVisible();
         when(notes.findByPeriodeId(2L)).thenReturn(List.of(note(101L, 2L, "9.00")));
         when(notes.findByPeriodeId(1L)).thenReturn(List.of(note(101L, 1L, "14.00")));
-        when(absences.findByEleveIdInAndDateAbsBetween(anyList(), any(), any()))
+        when(absences.findByEleveIdInAndDateAbsBetween(anyCollection(), any(), any()))
                 .thenReturn(List.of(absence(false), absence(false), absence(false), absence(false),
                         absence(true), absence(true)));
 
@@ -119,7 +119,7 @@ class GuardianServiceTest {
         stubberEleveVisible();
         when(notes.findByPeriodeId(2L)).thenReturn(List.of(note(101L, 2L, "7.00")));
         when(notes.findByPeriodeId(1L)).thenReturn(List.of(note(101L, 1L, "8.00")));
-        when(absences.findByEleveIdInAndDateAbsBetween(anyList(), any(), any())).thenReturn(List.of());
+        when(absences.findByEleveIdInAndDateAbsBetween(anyCollection(), any(), any())).thenReturn(List.of());
 
         List<ApiDtosV3.EleveGuardianVue> vues = service.analyser(admin, 2L);
 
@@ -134,7 +134,7 @@ class GuardianServiceTest {
         stubberEleveVisible();
         when(notes.findByPeriodeId(2L)).thenReturn(List.of(note(101L, 2L, "5.00")));
         when(notes.findByPeriodeId(1L)).thenReturn(List.of(note(101L, 1L, "14.00")));
-        when(absences.findByEleveIdInAndDateAbsBetween(anyList(), any(), any()))
+        when(absences.findByEleveIdInAndDateAbsBetween(anyCollection(), any(), any()))
                 .thenReturn(List.of(absence(false), absence(false), absence(false), absence(false),
                         absence(false), absence(false), absence(false), absence(false), absence(false), absence(false),
                         absence(true), absence(true)));
@@ -156,7 +156,7 @@ class GuardianServiceTest {
         stubberEleveVisible();
         when(notes.findByPeriodeId(2L)).thenReturn(List.of(note(101L, 2L, "12.00")));
         when(notes.findByPeriodeId(1L)).thenReturn(List.of());
-        when(absences.findByEleveIdInAndDateAbsBetween(anyList(), any(), any())).thenReturn(List.of());
+        when(absences.findByEleveIdInAndDateAbsBetween(anyCollection(), any(), any())).thenReturn(List.of());
 
         List<ApiDtosV3.EleveGuardianVue> vues = service.analyser(admin, 2L);
 

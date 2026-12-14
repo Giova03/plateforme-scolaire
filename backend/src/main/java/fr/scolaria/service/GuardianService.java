@@ -92,7 +92,7 @@ public class GuardianService {
 
         // Moyennes actuelle et precedente (moteur de deliberation, calcul sur valeurs brutes)
         Map<Long, BigDecimal> moyennesActuelles = moyennes(periodeId, ids);
-        Map<Long, BigDecimal> moyennesPrecedentes = moyennesPrecedentes(periode, ids);
+        Map<Long, BigDecimal> moyennesPrecedentes = moyennesPrecedentes(periode.id, ids);
 
         // Absences dans les bornes de la periode
         List<Absence> absencesPeriode = absences.findByEleveIdInAndDateAbsBetween(ids, periode.dateDebut, periode.dateFin);
@@ -260,9 +260,13 @@ public class GuardianService {
         return moyennes;
     }
 
-    private Map<Long, BigDecimal> moyennesPrecedentes(Long periode, Set<Long> ids) {
+    private Map<Long, BigDecimal> moyennesPrecedentes(Long periodeId, Set<Long> ids) {
         List<Periode> toutes = periodes.findAllByOrderByAnneeScolaireAscDateDebutAsc();
-        int index = toutes.indexOf(periode);
+        Periode courante = toutes.stream().filter(p -> p.id.equals(periodeId)).findFirst().orElse(null);
+        if (courante == null) {
+            return Map.of();
+        }
+        int index = toutes.indexOf(courante);
         if (index <= 0) {
             return Map.of();
         }

@@ -70,18 +70,18 @@ class DeliberationServiceTest {
         service = new DeliberationService(eleves, notes, classes, periodes, enseignements, matieres,
                 perimetre, deliberations, resultats, audit);
         admin = new Utilisateur();
-        admin.id = 1; admin.role = Utilisateur.ADMIN; admin.nom = "Fontaine"; admin.prenom = "Claire";
+        admin.id = 1L; admin.role = Utilisateur.ADMIN; admin.nom = "Fontaine"; admin.prenom = "Claire";
         prof = new Utilisateur();
-        prof.id = 2; prof.role = Utilisateur.PROFESSEUR; prof.nom = "Marchand"; prof.prenom = "Sophie";
-        classe = new Classe(); classe.id = 1; classe.libelle = "6e A"; classe.niveau = "6e";
-        t1 = new Periode(); t1.id = 1; t1.libelle = "1er trimestre"; t1.anneeScolaire = "2025-2026";
-        t2 = new Periode(); t2.id = 2; t2.libelle = "2e trimestre"; t2.anneeScolaire = "2025-2026";
-        e1 = new Eleve(); e1.id = 101; e1.nom = "Bernard"; e1.prenom = "Alicia"; e1.classeId = 1;
-        e2 = new Eleve(); e2.id = 102; e2.nom = "Colin"; e2.prenom = "Bruno"; e2.classeId = 1;
-        e4 = new Eleve(); e4.id = 104; e4.nom = "Dubois"; e4.prenom = "Chloe"; e4.classeId = 1;
-        e5 = new Eleve(); e5.id = 105; e5.nom = "Emile"; e5.prenom = "David"; e5.classeId = 1;
-        ens1 = new Enseignement(); ens1.id = 11; ens1.matiereId = 1;
-        ens2 = new Enseignement(); ens2.id = 12; ens2.matiereId = 2;
+        prof.id = 2L; prof.role = Utilisateur.PROFESSEUR; prof.nom = "Marchand"; prof.prenom = "Sophie";
+        classe = new Classe(); classe.id = 1L; classe.libelle = "6e A"; classe.niveau = "6e";
+        t1 = new Periode(); t1.id = 1L; t1.libelle = "1er trimestre"; t1.anneeScolaire = "2025-2026";
+        t2 = new Periode(); t2.id = 2L; t2.libelle = "2e trimestre"; t2.anneeScolaire = "2025-2026";
+        e1 = new Eleve(); e1.id = 101L; e1.nom = "Bernard"; e1.prenom = "Alicia"; e1.classeId = 1L;
+        e2 = new Eleve(); e2.id = 102L; e2.nom = "Colin"; e2.prenom = "Bruno"; e2.classeId = 1L;
+        e4 = new Eleve(); e4.id = 104L; e4.nom = "Dubois"; e4.prenom = "Chloe"; e4.classeId = 1L;
+        e5 = new Eleve(); e5.id = 105L; e5.nom = "Emile"; e5.prenom = "David"; e5.classeId = 1L;
+        ens1 = new Enseignement(); ens1.id = 11L; ens1.matiereId = 1L;
+        ens2 = new Enseignement(); ens2.id = 12L; ens2.matiereId = 2L;
         lenient().when(classes.findById(1L)).thenReturn(Optional.of(classe));
         lenient().when(periodes.findById(2L)).thenReturn(Optional.of(t2));
         lenient().when(periodes.findAllByOrderByAnneeScolaireAscDateDebutAsc()).thenReturn(List.of(t1, t2));
@@ -94,8 +94,10 @@ class DeliberationServiceTest {
     private void stubberMatieres() {
         when(enseignements.findAllById(anyList()))
                 .thenReturn(List.of(ens1, ens2));
-        when(matieres.findById(1L)).thenReturn(Optional.of(new Matiere() {{ id = 1; libelle = "Mathematiques"; }}));
-        when(matieres.findById(2L)).thenReturn(Optional.of(new Matiere() {{ id = 2; libelle = "Francais"; }}));
+        Matiere m1 = new Matiere(); m1.id = 1L; m1.libelle = "Mathematiques";
+        Matiere m2 = new Matiere(); m2.id = 2L; m2.libelle = "Francais";
+        when(matieres.findById(1L)).thenReturn(Optional.of(m1));
+        when(matieres.findById(2L)).thenReturn(Optional.of(m2));
     }
 
     private Note note(Long eleveId, Long enseignementId, Long periodeId, String valeur, String coef) {
@@ -164,7 +166,7 @@ class DeliberationServiceTest {
     @Test
     void rangsExAequoPartagentLeMemeRang() {
         stubberPerimetreAdmin();
-        Eleve e3 = new Eleve(); e3.id = 103; e3.nom = "Dubois"; e3.prenom = "Marc"; e3.classeId = 1;
+        Eleve e3 = new Eleve(); e3.id = 103L; e3.nom = "Dubois"; e3.prenom = "Marc"; e3.classeId = 1L;
         when(eleves.findByClasseIdOrderByNomAscPrenomAsc(1L)).thenReturn(List.of(e1, e3, e2));
         when(notes.findByPeriodeId(2L)).thenReturn(List.of(
                 note(101L, 11L, 2L, "12.00", "1.00"), note(101L, 11L, 2L, "12.00", "1.00"),
