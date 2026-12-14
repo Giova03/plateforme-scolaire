@@ -3,17 +3,18 @@
 
 SELECT setseed(0.42196);
 
--- ============ Absences : 3 occurrences par eleve dans la periode ouverte ============
+-- ============ Absences : 3 par eleve, 6 (dont 5 non justifiees) pour un eleve sur quatre ============
 INSERT INTO absences (eleve_id, date_abs, demi_journee, justifiee, motif, cree_par)
 SELECT e.id,
        (SELECT date_debut FROM periodes WHERE ouverte) + floor(random() * 60)::int,
        1 + floor(random() * 2)::int,
-       random() < 0.42,
+       CASE WHEN e.id % 4 = 0 THEN (g = 1) ELSE random() < 0.42 END,
        CASE WHEN random() < 0.42 THEN 'Certificat medical'
             WHEN random() < 0.60 THEN 'Raison familiale'
             ELSE NULL END,
        1
-FROM eleves e CROSS JOIN generate_series(1, 3) g;
+FROM eleves e
+CROSS JOIN generate_series(1, CASE WHEN e.id % 4 = 0 THEN 6 ELSE 3 END) g;
 
 -- ============ Retards : une chance sur deux par eleve ============
 INSERT INTO retards (eleve_id, date_ret, minutes, motif)
@@ -45,7 +46,7 @@ FROM eleves e;
 -- ============ Cahier de texte : une seance par enseignement ============
 INSERT INTO cahier_texte (enseignement_id, periode_id, date_seance, contenu, devoirs)
 SELECT en.id, (SELECT id FROM periodes WHERE ouverte),
-       (SELECT date_debut FROM periodes WHERE ouverte) + (en.id % 40) + 1,
+       (SELECT date_debut FROM periodes WHERE ouverte) + ((en.id % 40) + 1)::int,
        'Sequence demarree : notions principales presentees, exercices d application en classe.',
        'Exercices 3 et 4 du chapitre en cours a terminer pour la prochaine seance.'
 FROM enseignements en;

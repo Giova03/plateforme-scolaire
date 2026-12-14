@@ -3,12 +3,13 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { IconeComponent, NomIcone } from '../core/icones';
 import { LIBELLES_ROLES } from '../core/format';
+import { RechercheRapideComponent } from './recherche-rapide.component';
 
 /** Shell authentifié : barre latérale par rôle, topbar, mode sombre. */
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconeComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconeComponent, RechercheRapideComponent],
   template: `
     <div class="min-h-screen flex">
       <!-- Barre laterale -->
@@ -43,6 +44,11 @@ import { LIBELLES_ROLES } from '../core/format';
             <span class="block h-0.5 w-5 bg-current shadow-[0_6px_0_currentColor,0_-6px_0_currentColor]"></span>
           </button>
           <div class="flex-1"></div>
+          <button class="bouton-secondaire !px-2.5" (click)="palette.ouvrir()" aria-label="Recherche globale (Ctrl+K)"
+                  title="Recherche globale (Ctrl+K)">
+            <app-icone nom="recherche" taille="h-4 w-4" />
+            <span class="hidden md:inline text-xs text-nuit-400">Ctrl+K</span>
+          </button>
           <button class="bouton-secondaire !px-2.5" (click)="basculerSombre()" aria-label="Basculer le mode sombre">
             <app-icone [nom]="sombre() ? 'clair' : 'sombre'" taille="h-4 w-4" />
             {{ sombre() ? 'Clair' : 'Sombre' }}
@@ -60,6 +66,7 @@ import { LIBELLES_ROLES } from '../core/format';
         </main>
       </div>
     </div>
+    <app-recherche-rapide #palette />
   `,
   styles: [`
     .nav-item.actif { background-color: var(--indigo-doux, #EEF2FF); color: #4338CA; font-weight: 500; box-shadow: inset 3px 0 0 #4F46E5; }
