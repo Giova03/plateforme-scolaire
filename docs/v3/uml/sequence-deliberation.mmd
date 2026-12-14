@@ -1,0 +1,29 @@
+%% Scolaria v3.0 — Diagramme de sequence : deliberation d'une classe
+%% Rendu natif sur GitHub. Voir dossier de conception, section 4.2.
+sequenceDiagram
+    autonumber
+    actor Dir as Direction (ADMIN)
+    participant API as DeliberationController
+    participant DEL as DeliberationService
+    participant BD as PostgreSQL
+
+    Dir->>API: GET /api/deliberations?classeId=&periodeId=
+    API->>DEL: apercu(courant, classeId, periodeId)
+    DEL->>DEL: verifierAcces (ADMIN ou prof de la classe)
+    DEL->>BD: eleves de la classe + notes de la periode (1 requete groupee)
+    DEL->>BD: notes de la periode precedente (tendance)
+    DEL->>DEL: moyennes brutes, rangs ex-aequo, credits, decisions, conseils
+    DEL-->>API: DeliberationVue (simulation, rien ne persiste)
+    API-->>Dir: Vue + resume ADMIS / REDOUBLANT / AJOURNE / EXCLU
+
+    Dir->>API: POST /api/deliberations/valider?classeId=&periodeId=
+    API->>DEL: valider(courant, classeId, periodeId)
+    DEL->>DEL: estAdmin ? sinon 403
+    alt aucune note
+        DEL-->>API: 409 Aucune note saisie
+    end
+    DEL->>BD: upsert deliberations (statut VALIDE)
+    DEL->>BD: delete resultats puis insert des resultats
+    DEL->>BD: audit_log (deliberation_validee)
+    DEL-->>API: DeliberationVue (statutValide = true)
+    API-->>Dir: Confirmation

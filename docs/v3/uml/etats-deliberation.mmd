@@ -1,0 +1,14 @@
+%% Scolaria v3.0 — Cycle de vie d'une deliberation
+%% Rendu natif sur GitHub. Voir dossier de conception, sections 4 et 10.
+stateDiagram-v2
+    [*] --> Calcule: GET /api/deliberations (apercu a la volee)
+    Calcule --> Calcule: re-simulation a tout moment (rien ne persiste)
+    Calcule --> Valide: POST /api/deliberations/valider (ADMIN uniquement)
+    Valide --> Calcule: nouvelle periode ou correction de notes
+    Valide --> [*]: resultats figes pour bulletins et releves
+
+    note right of Valide
+        Ecriture transactionnelle :
+        deliberations + resultats_deliberation
+        + journal audit_log
+    end note

@@ -1,0 +1,24 @@
+%% Scolaria v3.0 — Chaine de traitement Guardian AI
+%% Rendu natif sur GitHub. Voir dossier de conception, section 4.3 et 8.
+flowchart TD
+    A[Declencheur : demande du role ou tache planifiee] --> B[Controle de perimetre<br/>elevesAccessibles]
+    B --> C[Chargement groupe<br/>notes periode courante et precedente]
+    C --> D[Comptage des absences<br/>dans les bornes de la periode]
+    D --> E{Calcul par eleve}
+    E --> F[Score de risque<br/>baisse + niveau + absences]
+    E --> G[Score d engagement<br/>100 - penalites absences + bonus]
+    E --> H[Score de progression<br/>50 + delta x 10]
+    F --> I[Historisation scores_guardian<br/>UNIQUE eleve, periode]
+    G --> I
+    H --> I
+    F --> J{Matrice d alertes<br/>seuils section 8.2}
+    J -->|VEILLE ou CRITIQUE| K[Upsert alertes<br/>UNIQUE eleve, periode, type]
+    J -->|sous les seuils| L[Aucune alerte]
+    K --> M[Restitution triee par risque decroissant<br/>avec justification textuelle]
+    L --> M
+
+    style A fill:#EFF6FF,stroke:#46748a
+    style F fill:#F0FDF4,stroke:#4a7c5a
+    style G fill:#F0FDF4,stroke:#4a7c5a
+    style H fill:#F0FDF4,stroke:#4a7c5a
+    style K fill:#FEF2F2,stroke:#91443d

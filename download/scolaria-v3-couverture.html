@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Scolaria v3.0 — Dossier de conception</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --c-primary: #2186b9;
+    --c-structure: #556973;
+    --c-text: #1a1c1d;
+    --c-muted: #83898c;
+    --c-bg: #ffffff;
+    --u: 39.7px; /* 5% de 794 */
+  }
+  @page { size: 794px 1123px; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  body { width: 794px; height: 1123px; overflow: hidden; }
+  .cover-page {
+    position: relative; width: 794px; height: 1123px;
+    background: var(--c-bg);
+    font-family: 'Inter', sans-serif; color: var(--c-text);
+    border: none; outline: none; box-shadow: none;
+  }
+  /* Layer 1 : fond trame */
+  .cover-layer-1 { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+  .grille {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(33, 134, 185, 0.05) 0.5px, transparent 0.5px),
+      linear-gradient(90deg, rgba(33, 134, 185, 0.05) 0.5px, transparent 0.5px);
+    background-size: 50px 50px;
+  }
+  /* Layer 2 : structure */
+  .cover-layer-2 { position: absolute; inset: 0; z-index: 2; }
+  .ligne-ancre {
+    position: absolute; left: 95px; top: 112px; bottom: 112px;
+    width: 6px; background: var(--c-primary);
+  }
+  /* Layer 3 : contenu */
+  .cover-layer-3 { position: absolute; inset: 0; z-index: 3; }
+  .kicker {
+    position: absolute; left: 158px; top: 168px;
+    font-size: 16px; font-weight: 400; letter-spacing: 4px;
+    text-transform: uppercase; color: var(--c-text); opacity: 0.6;
+  }
+  .titre-hero {
+    position: absolute; left: 158px; top: 320px; max-width: 560px;
+    font-size: 46px; font-weight: 900; line-height: 1.15; color: var(--c-text);
+  }
+  .titre-hero .v3 { color: var(--c-primary); }
+  .resume {
+    position: absolute; left: 158px; top: 590px; max-width: 476px;
+    font-size: 17px; font-weight: 400; line-height: 1.6; color: var(--c-text); opacity: 0.85;
+  }
+  .meta {
+    position: absolute; left: 158px; top: 862px;
+    font-size: 18px; font-weight: 400; line-height: 1.7; color: var(--c-text);
+  }
+  .meta .etiquette { color: var(--c-muted); }
+  .footer {
+    position: absolute; left: 158px; top: 1010px;
+    font-size: 16px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--c-text); opacity: 0.6;
+  }
+  @media screen {
+    html { background: #e8eaeb; }
+    body { transform: scale(0.8); transform-origin: top left; }
+  }
+</style>
+</head>
+<body>
+  <div class="cover-page">
+    <div class="cover-layer-1"><div class="grille"></div></div>
+    <div class="cover-layer-2"><div class="ligne-ancre"></div></div>
+    <div class="cover-layer-3">
+      <div class="kicker">Dossier de conception — Version 3.0</div>
+      <div class="titre-hero">Scolaria<br>Plateforme scolaire<br>intelligente v3.0</div>
+      <div class="resume">Architecture cible, schema de donnees, modele Guardian AI, systeme de
+        deliberation, module Insights et plan de developpement par sprints. Etude de faisabilite
+        et integration progressive dans la plateforme existante, sans regression des 124 tests
+        backend et 29 tests frontend.</div>
+      <div class="meta">
+        <div><span class="etiquette">Equipe —</span> Produit, architecture, UX et IA appliquee a l'education</div>
+        <div><span class="etiquette">Date —</span> 14 decembre 2026</div>
+        <div><span class="etiquette">Statut —</span> Fondations v3 livrees et validees</div>
+      </div>
+      <div class="footer">Scolaria — Afrique francophone</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Scolaria — point de reprise (mis a jour apres chaque etape)
 
-## Etat au 2026-12-13 16:30 UTC
+## Etat au 2026-12-14 16:15 UTC
 - Revue independante effectuee (agent : bulletin, messagerie, securite) — aucun probleme critique.
 - Correctifs appliques suite a la revue :
   1. BulletinService : moyenne generale calculee sur valeurs BRUTES (plus de double arrondi), arrondi
@@ -36,9 +36,29 @@
   JETON : celui colle en clair a ete utilise pour le push puis doit etre REVOCES immediatement
   (procedure PUSH-GITHUB.md). Aucun secret dans l'historique ; .env et skills/ exclus du suivi.
 
+## V3.0 — fondations livrees (2026-12-14)
+- Brief v3 integre sans rupture : migration V3__v3_fondations (13 tables : vie scolaire, finance,
+  communication, badges, alertes Guardian, scores, deliberations) + seed V4 deterministe (V4__demo_v3.sql,
+  setseed 0.42196 ; attention : generate_series avec expression volatile est evalue UNE fois — corréler via e.id).
+- Services : DeliberationService (moyennes brutes, rangs ex-aequo, credits matieres validees, decisions
+  10/8/6, conseils deterministes), GuardianService (scores risque/engagement/progression bornes 0-100,
+  alertes dedupliquees UNIQUE eleve-periode-type), TableauDeBordService (KPI executifs ADMIN),
+  RechercheService (CTRL+K, scelle par role). Controleurs + SecuriteConfig : /api/tableau-de-bord (ADMIN),
+  /api/deliberations (ADMIN+PROF), /api/guardian (tous roles), /api/recherche (authentifie).
+- Frontend : recherche-rapide.component (palette CTRL+K, debounce 250 ms, navigation clavier, glass),
+  core/recherche.ts (logique pure testee), manifest.webmanifest + meta PWA dans index.html.
+- Verification : 124 tests backend + 29 frontend verts ; build 398,74 ko ; smoke 44/44 ; demo : 831 absences,
+  55 eleves avec alertes ABSENCES VEILLE, deliberation 6e A = 25 admis, taux paiement 77,3 %.
+- Dossier de conception complet : download/scolaria-v3-dossier.pdf (13 pages, QA PASS) + couverture HTML ;
+  diagrammes UML Mermaid : docs/v3/uml/*.mmd.
+- NOTE Flyway : les migrations db/migration et db/demo partagent le meme espace de versions — ne jamais
+  utiliser deux fois la meme version (seed demo = V4 apres schema V3). Taille de colonne : mapper les
+  champs int Java vers INTEGER (pas SMALLINT) sinon echec schema-validation Hibernate.
+- COMMANDE BOOT v3 : identique + FLYWAY_LOCATIONS="classpath:db/migration,classpath:db/demo" (deja le cas).
+
 ## Reste a faire
 - [ ] Revocer le jeton GitHub utilise (github.com/settings/tokens) — il est apparu en clair dans la conversation.
-- [ ] (Optionnel) captures navigateur rafraichies apres correctifs (12 captures dans download/captures/).
+- [ ] Sprints 3-8 du plan v3 : UI deliberation, profil 360, Insights, finance, import/export, PWA complete.
 
 ## Resultats smoke (44/44, 2026-12-13)
 auth (admin/prof/parent/eleve, 401 uniforme, 429+Retry-After, rotation, reutilisation→famille revidee),
