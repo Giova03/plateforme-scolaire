@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface PeriodeRepository extends JpaRepository<Periode, Long> {
     List<Periode> findAllByOrderByIdAsc();
+
+    List<Periode> findAllByOrderByAnneeScolaireAscDateDebutAsc();
 }

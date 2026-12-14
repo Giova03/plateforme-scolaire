@@ -1,6 +1,7 @@
 package fr.scolaria.depot;
 
 import fr.scolaria.entite.Note;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,4 +25,9 @@ public interface NoteRepository extends JpaRepository<Note, Long> {
                           @Param("periodeId") Long periodeId);
 
     long countByPeriodeId(Long periodeId);
+
+    List<Note> findByPeriodeId(Long periodeId);
+
+    @Query("select n from Note n where lower(n.intitule) like lower(concat('%', :q, '%'))")
+    List<Note> rechercherParIntitule(@Param("q") String q, Pageable pageable);
 }

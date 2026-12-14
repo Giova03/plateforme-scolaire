@@ -63,6 +63,10 @@ public class SecuriteConfig {
                 .requestMatchers(HttpMethod.PUT, "/api/notes/**").hasAnyRole("PROFESSEUR", "ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/notes/**").hasAnyRole("PROFESSEUR", "ADMIN")
                 .requestMatchers("/api/mes-enseignements").hasRole("PROFESSEUR")
+                .requestMatchers("/api/tableau-de-bord/**").hasRole("ADMIN")
+                .requestMatchers("/api/deliberations/**").hasAnyRole("ADMIN", "PROFESSEUR")
+                .requestMatchers("/api/guardian/**").hasAnyRole("ADMIN", "PROFESSEUR", "PARENT", "ELEVE")
+                .requestMatchers("/api/recherche").authenticated()
                 .requestMatchers("/api/messages/**").hasAnyRole("ADMIN", "PROFESSEUR", "PARENT")
                 .anyRequest().authenticated())
             .exceptionHandling(ex -> ex

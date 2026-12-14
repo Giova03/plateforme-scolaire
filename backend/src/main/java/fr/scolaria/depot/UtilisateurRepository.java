@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import java.time.Instant;
 import java.util.Optional;
 
 public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long> {
@@ -22,4 +23,6 @@ public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long> 
 
     @Query("select count(u) from Utilisateur u where lower(u.email) = lower(:email)")
     long countByEmailIgnoreCase(@Param("email") String email);
+
+    long countByRoleAndDernierAccesAfter(String role, Instant limite);
 }

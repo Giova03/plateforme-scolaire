@@ -30,4 +30,13 @@ public interface EleveRepository extends JpaRepository<Eleve, Long> {
 
     @Query("select e from Eleve e where e.classeId in :classes")
     List<Eleve> findByClasseIdIn(@Param("classes") List<Long> classes);
+
+    @Query("select e from Eleve e where e.classeId in :classes " +
+            "and (lower(concat(e.prenom, ' ', e.nom)) like lower(concat('%', :q, '%')) " +
+            "or lower(concat(e.nom, ' ', e.prenom)) like lower(concat('%', :q, '%')))")
+    List<Eleve> rechercherDansClasses(@Param("classes") List<Long> classes, @Param("q") String q, Pageable pageable);
+
+    @Query("select e from Eleve e where lower(concat(e.prenom, ' ', e.nom)) like lower(concat('%', :q, '%')) " +
+            "or lower(concat(e.nom, ' ', e.prenom)) like lower(concat('%', :q, '%'))")
+    List<Eleve> rechercherTous(@Param("q") String q, Pageable pageable);
 }
